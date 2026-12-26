@@ -51,7 +51,10 @@ class PropertyTransactionManager:
         self.contracts: List[TransactionContract] = []
 
     def register_listing(self, listing: PropertyListing) -> None:
+        if listing.square_meters <= 0:
+            raise ValidationError("Property square meters must be positive.")
         self.listings[listing.id] = listing
+
 
     def register_client(self, client: ClientProfile) -> None:
         self.clients[client.id] = client
