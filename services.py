@@ -10,7 +10,8 @@ from models import (
 )
 
 class RealEstateCommissionCalculator:
-    RESIDENTIAL_SALE_COMMISSION_RATE = 0.025  # 2.5%
+    # Updated commission rates (residential sale increased to 3.0%)
+    RESIDENTIAL_SALE_COMMISSION_RATE = 0.03   # 3.0%
     COMMERCIAL_SALE_COMMISSION_RATE = 0.04    # 4.0%
     RENTAL_COMMISSION_MONTHS_MULTIPLE = 1.0   # Equivalent to 1 month rent
 
