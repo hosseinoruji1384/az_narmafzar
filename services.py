@@ -54,7 +54,11 @@ class PropertyTransactionManager:
     def register_listing(self, listing: PropertyListing) -> None:
         if listing.square_meters <= 0:
             raise ValidationError("Property square meters must be positive.")
+        if listing.reserve_minimum_price <= 0 or listing.asking_price < listing.reserve_minimum_price:
+            raise ValidationError("Invalid reserve minimum price or asking price.")
         self.listings[listing.id] = listing
+
+
 
 
     def register_client(self, client: ClientProfile) -> None:
@@ -145,3 +149,21 @@ class PropertyTransactionManager:
             raise ValidationError("Escrow deposit amount must be positive.")
         self.escrow_deposits[contract_id] = self.escrow_deposits.get(contract_id, 0.0) + amount
         return self.escrow_deposits[contract_id]
+
+    def get_contract_by_id(self, contract_id: str) -> TransactionContract:
+        contract = next((c for c in self.contracts if c.id == contract_id), None)
+        if not contract:
+            raise ValidationError("Contract not found.")
+        return contract
+
+    def get_contract_summary(self, contract_id: str) -> Dict[str, object]:
+        contract = self.get_contract_by_id(contract_id)
+        return {
+            "contract_id": contract.id,
+            "property_id": contract.property_id,
+            "client_id": contract.client_id,
+            "agreed_price": contract.agreed_price,
+            "commission_amount": contract.commission_amount,
+            "status": contract.status.value,
+            "escrow_deposited": self.escrow_deposits.get(contract.id, 0.0),
+        }
