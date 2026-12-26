@@ -8,6 +8,7 @@ class PropertyType(Enum):
     RESIDENTIAL = "residential"
     COMMERCIAL = "commercial"
     INDUSTRIAL = "industrial"
+    LAND = "land"
 
 class ListingType(Enum):
     FOR_SALE = "for_sale"
