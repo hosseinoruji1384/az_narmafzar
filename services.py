@@ -10,8 +10,8 @@ from models import (
 )
 
 class RealEstateCommissionCalculator:
-    # Updated commission rates (commercial rental multiple set to 1.5x)
-    RESIDENTIAL_SALE_COMMISSION_RATE = 0.025       # 2.5%
+    # Updated commission rates (residential sale: 3.0%, commercial rental: 1.5x)
+    RESIDENTIAL_SALE_COMMISSION_RATE = 0.03        # 3.0%
     COMMERCIAL_SALE_COMMISSION_RATE = 0.04         # 4.0%
     RENTAL_COMMISSION_MONTHS_MULTIPLE = 1.0        # Equivalent to 1 month rent (residential)
     COMMERCIAL_RENTAL_COMMISSION_MULTIPLE = 1.5    # Equivalent to 1.5 months rent (commercial)
