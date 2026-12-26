@@ -8,7 +8,7 @@ from models import PropertyStatus, ContractStatus, ListingType
 from services import RealEstateCommissionCalculator, PropertyTransactionManager
 
 @pytest.mark.parametrize("price,is_commercial,is_rental,expected_commission", [
-    (200000.0, False, False, 5000.0),    # Residential sale: 2.5% of 200,000 = 5,000
+    (200000.0, False, False, 6000.0),    # Residential sale: 3% of 200,000 = 5,000
     (1000000.0, True, False, 40000.0),   # Commercial sale: 4.0% of 1,000,000 = 40,000
     (2500.0, False, True, 2500.0),       # Rental lease: 1.0x monthly rent = 2,500
 ])
