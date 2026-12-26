@@ -10,10 +10,11 @@ from models import (
 )
 
 class RealEstateCommissionCalculator:
-    # Updated commission rates (residential sale increased to 3.0%)
-    RESIDENTIAL_SALE_COMMISSION_RATE = 0.03   # 3.0%
-    COMMERCIAL_SALE_COMMISSION_RATE = 0.04    # 4.0%
-    RENTAL_COMMISSION_MONTHS_MULTIPLE = 1.0   # Equivalent to 1 month rent
+    # Updated commission rates (residential sale: 3.0%, commercial rental: 1.5x)
+    RESIDENTIAL_SALE_COMMISSION_RATE = 0.03        # 3.0%
+    COMMERCIAL_SALE_COMMISSION_RATE = 0.04         # 4.0%
+    RENTAL_COMMISSION_MONTHS_MULTIPLE = 1.0        # Equivalent to 1 month rent (residential)
+    COMMERCIAL_RENTAL_COMMISSION_MULTIPLE = 1.5    # Equivalent to 1.5 months rent (commercial)
 
     @classmethod
     def calculate_commission(cls, listing: PropertyListing, final_price: float) -> float:
@@ -21,8 +22,12 @@ class RealEstateCommissionCalculator:
             raise ValidationError("Final agreed price must be positive.")
 
         if listing.listing_type == ListingType.FOR_RENT:
-            # 1 month rent commission
-            return round(final_price * cls.RENTAL_COMMISSION_MONTHS_MULTIPLE, 2)
+            multiple = (
+                cls.COMMERCIAL_RENTAL_COMMISSION_MULTIPLE
+                if listing.property_type.value == "commercial"
+                else cls.RENTAL_COMMISSION_MONTHS_MULTIPLE
+            )
+            return round(final_price * multiple, 2)
 
         rate = (
             cls.COMMERCIAL_SALE_COMMISSION_RATE
@@ -30,7 +35,6 @@ class RealEstateCommissionCalculator:
             else cls.RESIDENTIAL_SALE_COMMISSION_RATE
         )
         return round(final_price * rate, 2)
-
 
 class PropertyTransactionManager:
     ALLOWED_CONTRACT_PROGRESSIONS: Dict[ContractStatus, Set[ContractStatus]] = {
