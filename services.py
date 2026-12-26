@@ -45,6 +45,7 @@ class PropertyTransactionManager:
     }
 
     def __init__(self):
+        self.escrow_deposits: Dict[str, float] = {}
         self.listings: Dict[str, PropertyListing] = {}
         self.clients: Dict[str, ClientProfile] = {}
         self.viewings: List[PropertyViewing] = []
@@ -130,3 +131,14 @@ class PropertyTransactionManager:
             listing.status = PropertyStatus.SOLD if listing.listing_type == ListingType.FOR_SALE else PropertyStatus.LEASED
         elif next_status == ContractStatus.TERMINATED:
             listing.status = PropertyStatus.AVAILABLE
+
+    def deposit_escrow(self, contract_id: str, amount: float) -> float:
+        contract = next((c for c in self.contracts if c.id == contract_id), None)
+        if not contract:
+            raise ValidationError("Contract not found for escrow deposit.")
+        if contract.status not in {ContractStatus.DRAFT, ContractStatus.EXECUTED}:
+            raise InvalidContractStateError("Escrow deposits are only allowed for active contracts.")
+        if amount <= 0:
+            raise ValidationError("Escrow deposit amount must be positive.")
+        self.escrow_deposits[contract_id] = self.escrow_deposits.get(contract_id, 0.0) + amount
+        return self.escrow_deposits[contract_id]
