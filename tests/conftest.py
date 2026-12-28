@@ -33,3 +33,49 @@ def verified_buyer():
         max_budget=350000.0,
         is_financially_preapproved=True
     )
+
+@pytest.fixture
+def managed_listings():
+    listings = [
+        PropertyListing(
+            reference_code="VILLA-201",
+            address="12 Palm Boulevard",
+            property_type=PropertyType.RESIDENTIAL,
+            listing_type=ListingType.FOR_SALE,
+            asking_price=320000.0,
+            reserve_minimum_price=300000.0,
+            square_meters=180.0,
+            status=PropertyStatus.AVAILABLE,
+        ),
+        PropertyListing(
+            reference_code="SHOP-305",
+            address="88 Main Market St",
+            property_type=PropertyType.COMMERCIAL,
+            listing_type=ListingType.FOR_RENT,
+            asking_price=4000.0,
+            reserve_minimum_price=3500.0,
+            square_meters=90.0,
+            status=PropertyStatus.AVAILABLE,
+        ),
+        PropertyListing(
+            reference_code="LAND-409",
+            address="North Valley Plot 7",
+            property_type=PropertyType.LAND,
+            listing_type=ListingType.FOR_SALE,
+            asking_price=280000.0,
+            reserve_minimum_price=250000.0,
+            square_meters=500.0,
+            status=PropertyStatus.AVAILABLE,
+        ),
+    ]
+
+    yield listings
+
+    # Teardown: reset transferred or reserved properties back to AVAILABLE
+    for listing in listings:
+        if listing.status in {
+            PropertyStatus.SOLD,
+            PropertyStatus.LEASED,
+            PropertyStatus.UNDER_OFFER,
+        }:
+            listing.status = PropertyStatus.AVAILABLE
