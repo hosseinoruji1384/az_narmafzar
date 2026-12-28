@@ -65,3 +65,47 @@ def test_contract_execution_and_settlement_lifecycle(residential_condo, verified
 
     assert contract.status == ContractStatus.SETTLED
     assert residential_condo.status == PropertyStatus.SOLD
+
+def test_invalid_contract_state_draft_to_settled(residential_condo, verified_buyer):
+    manager = PropertyTransactionManager()
+    manager.register_listing(residential_condo)
+    manager.register_client(verified_buyer)
+
+    contract = manager.submit_contract_offer(
+        residential_condo.id, verified_buyer.id, offered_price=290000.0
+    )
+    assert contract.status == ContractStatus.DRAFT
+
+    with pytest.raises(InvalidContractStateError) as exc_info:
+        manager.advance_contract_state(contract.id, ContractStatus.SETTLED)
+
+    assert "Cannot advance contract from draft to settled" in str(exc_info.value)
+    assert contract.status == ContractStatus.DRAFT
+    assert residential_condo.status == PropertyStatus.UNDER_OFFER
+
+
+def test_managed_listings_lifecycle_with_yield(managed_listings, verified_buyer):
+    manager = PropertyTransactionManager()
+    manager.register_client(verified_buyer)
+
+    for listing in managed_listings:
+        assert listing.status == PropertyStatus.AVAILABLE
+        manager.register_listing(listing)
+
+    # Settle first property (FOR_SALE -> SOLD)
+    sale_listing = managed_listings[0]
+    sale_contract = manager.submit_contract_offer(
+        sale_listing.id, verified_buyer.id, offered_price=310000.0
+    )
+    manager.advance_contract_state(sale_contract.id, ContractStatus.EXECUTED)
+    manager.advance_contract_state(sale_contract.id, ContractStatus.SETTLED)
+    assert sale_listing.status == PropertyStatus.SOLD
+
+    # Settle second property (FOR_RENT -> LEASED)
+    rent_listing = managed_listings[1]
+    rent_contract = manager.submit_contract_offer(
+        rent_listing.id, verified_buyer.id, offered_price=3800.0
+    )
+    manager.advance_contract_state(rent_contract.id, ContractStatus.EXECUTED)
+    manager.advance_contract_state(rent_contract.id, ContractStatus.SETTLED)
+    assert rent_listing.status == PropertyStatus.LEASED
